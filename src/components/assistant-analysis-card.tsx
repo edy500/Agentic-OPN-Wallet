@@ -1,6 +1,7 @@
 import { AlertCircle, CheckCircle2, Lightbulb, Target } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import type { AssistantAnalysis } from '@/lib/assistant-analysis';
+import { SaveAnalysisButton } from '@/components/save-analysis-button';
 
 const priorityStyles = {
   high: 'border-rose-500/20 bg-rose-500/10 text-rose-100',
@@ -17,9 +18,10 @@ const alertIcons = {
 
 type Props = {
   analysis: AssistantAnalysis;
+  walletAddress?: string;
 };
 
-export function AssistantAnalysisCard({ analysis }: Props) {
+export function AssistantAnalysisCard({ analysis, walletAddress }: Props) {
   return (
     <Card
       title="Assistant Analysis"
@@ -80,6 +82,8 @@ export function AssistantAnalysisCard({ analysis }: Props) {
             ))}
           </div>
         </div>
+
+        <SaveAnalysisButton walletAddress={walletAddress} analysis={analysis} />
       </div>
     </Card>
   );

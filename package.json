@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "vitest run --environment node src/lib/assistant-analysis.test.ts"
+    "test": "vitest run --environment node src/lib/assistant-analysis.test.ts",
+    "compile:contracts": "node scripts/compile-wallet-analysis-registry.js",
+    "deploy:opn": "set APPDATA=%CD%\\.hardhat-appdata&& set LOCALAPPDATA=%CD%\\.hardhat-appdata&& hardhat run scripts/deploy-wallet-analysis-registry.js --network opnTestnet"
   },
   "dependencies": {
     "ethers": "^6.13.4",
@@ -20,10 +22,13 @@
     "@types/node": "^22.13.1",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
+    "@nomicfoundation/hardhat-toolbox": "^6.1.0",
     "autoprefixer": "^10.4.20",
     "eslint": "^9.34.0",
     "eslint-config-next": "^15.5.0",
+    "hardhat": "^2.26.3",
     "postcss": "^8.5.3",
+    "solc": "^0.8.20",
     "tailwindcss": "^3.4.17",
     "vitest": "^3.2.4",
     "typescript": "^5.7.3"

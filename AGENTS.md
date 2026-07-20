@@ -4,6 +4,7 @@
 - Keep the product branded as Agentic OPN Wallet Assistant.
 - Keep the UI dark, modern, responsive, and hackathon-ready.
 - Use ethers.js v6 for on-chain reads.
+- Use Hardhat for smart contract compilation, testing, and deployment scripts.
 - Do not introduce API keys, paid APIs, or external AI services.
 - Keep wallet analysis deterministic and explainable from on-chain data only.
 - Validate EVM addresses before querying the chain.

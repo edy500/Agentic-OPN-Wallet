@@ -36,6 +36,9 @@ npm run dev
 - `NEXT_PUBLIC_OPN_RPC_URL`
 - `NEXT_PUBLIC_OPN_CHAIN_ID`
 - `NEXT_PUBLIC_OPN_EXPLORER_URL`
+- `NEXT_PUBLIC_ANALYSIS_REGISTRY_ADDRESS`
+- `NEXT_PUBLIC_ANALYSIS_REGISTRY_CHAIN_ID`
+- `DEPLOYER_PRIVATE_KEY`
 
 ## Build
 
@@ -50,3 +53,4 @@ npm run build
 - The assistant uses deterministic rules only.
 - No secret keys or paid APIs are required.
 - There is no contract deployment in this stage.
+- The `Save Analysis on OPN` button becomes active after the registry contract address is configured.
