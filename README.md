@@ -54,3 +54,18 @@ npm run build
 - No secret keys or paid APIs are required.
 - There is no contract deployment in this stage.
 - The `Save Analysis on OPN` button becomes active after the registry contract address is configured.
+
+## Deploy on OPN Testnet
+
+- Network: OPN Testnet
+- Chain ID: 984
+- Contract: `WalletAnalysisRegistry`
+- Contract address: `0xf61022191E8B71820E6916b01B7099995485cB61`
+- Deploy transaction: `0x0af9c119404e7b96b6fba73a33222a2eb54a1a57111f54ad7287f2db76ce726c`
+- Deployer: `0x1b12948DEb4405324546F4c6eE90f2aF178505bd`
+
+### Usage
+
+1. Keep the public contract address in `.env.local` as `NEXT_PUBLIC_ANALYSIS_REGISTRY_ADDRESS`.
+2. Open the app and analyze an OPN wallet address.
+3. Use `Save Analysis on OPN` to write the deterministic analysis on-chain.

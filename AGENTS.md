@@ -12,3 +12,10 @@
 - Prefer reusable components over page-local markup duplication.
 - Keep environment variables in `.env.local`; mirror required variables in `.env.example`.
 - Do not deploy contracts in this phase.
+
+## Security
+
+- Never read, print, commit, push, log, or expose any secrets.
+- Never include `.env`, private keys, seed phrases, API keys, tokens, or passwords in version control or logs.
+- If a deployment requires secrets, read them only from local environment variables.
+- Abort immediately if any secret is about to be committed.
