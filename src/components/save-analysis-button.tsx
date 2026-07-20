@@ -53,7 +53,7 @@ export function SaveAnalysisButton({ walletAddress, analysis, onSaved }: Props) 
       const errorMessage = cause instanceof Error ? cause.message : 'Failed to save analysis on OPN.';
       setError(
         errorMessage.includes('User rejected') || errorMessage.includes('rejected')
-          ? 'Transaction cancelled in the wallet.'
+          ? 'The wallet request was cancelled.'
           : errorMessage
       );
       setStatus('idle');
@@ -77,14 +77,14 @@ export function SaveAnalysisButton({ walletAddress, analysis, onSaved }: Props) 
       </button>
 
       <div className="space-y-2 text-xs leading-5 text-slate-400">
-        {!canSaveAnalysis() ? <p>Set NEXT_PUBLIC_ANALYSIS_REGISTRY_ADDRESS to enable saving.</p> : null}
+        {!canSaveAnalysis() ? <p>Set NEXT_PUBLIC_ANALYSIS_REGISTRY_ADDRESS to enable on-chain saving.</p> : null}
         {connectedWallet ? (
           <p className="inline-flex items-center gap-2 text-slate-300">
             <Wallet className="h-3.5 w-3.5" />
             Connected wallet: {connectedWallet}
           </p>
         ) : null}
-        {status === 'awaiting_signature' ? <p>Awaiting signature in the connected wallet.</p> : null}
+        {status === 'awaiting_signature' ? <p>Waiting for signature in the connected wallet.</p> : null}
         {status === 'pending' ? <p>Transaction pending on OPN Testnet.</p> : null}
         {message ? <p className="text-emerald-300">{message}</p> : null}
         {error ? (

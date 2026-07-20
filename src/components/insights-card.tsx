@@ -14,7 +14,7 @@ type Props = {
 
 export function InsightsCard({ analysis }: Props) {
   return (
-    <Card title="Agent Insights" subtitle="Análise determinística baseada nos dados da carteira.">
+    <Card title="Agent Insights" subtitle="Deterministic analysis based on wallet data.">
       <div className="space-y-4">
         <p className="text-sm leading-6 text-slate-300">{analysis.summary}</p>
         <div className="space-y-3">
@@ -31,7 +31,7 @@ export function InsightsCard({ analysis }: Props) {
           ))}
         </div>
         <div>
-          <h3 className="mb-2 font-medium text-slate-50">Próximos passos</h3>
+          <h3 className="mb-2 font-medium text-slate-50">Next steps</h3>
           <ul className="space-y-2 text-sm text-slate-300">
             {analysis.nextSteps.map((step) => (
               <li key={step} className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">

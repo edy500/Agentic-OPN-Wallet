@@ -28,14 +28,14 @@ export function AssistantAnalysisCard({ analysis, walletAddress, savedAnalysis, 
   return (
     <Card
       title="Assistant Analysis"
-      subtitle="Deterministic observations, alerts and recommendations based on on-chain data."
+      subtitle="Deterministic observations, alerts, and recommendations based on on-chain data."
       icon={<SparkIcon />}
       fullHeight
     >
       <div className="space-y-6">
         <div className="grid gap-3 md:grid-cols-3">
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-            <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Status</p>
+            <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Wallet Classification</p>
             <p className="mt-2 text-lg font-semibold text-white">{analysis.status}</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
@@ -49,7 +49,7 @@ export function AssistantAnalysisCard({ analysis, walletAddress, savedAnalysis, 
         </div>
 
         <div className={`rounded-2xl border p-4 ${priorityStyles[analysis.priority]}`}>
-          <p className="text-xs uppercase tracking-[0.18em] opacity-80">Main action</p>
+          <p className="text-xs uppercase tracking-[0.18em] opacity-80">Next Best Action</p>
           <p className="mt-2 text-lg font-semibold">{analysis.mainAction}</p>
           <p className="mt-1 text-sm opacity-80">{analysis.summary}</p>
         </div>
@@ -95,8 +95,8 @@ export function AssistantAnalysisCard({ analysis, walletAddress, savedAnalysis, 
               <span className="text-xs text-emerald-200">Wallet: {savedAnalysis.wallet}</span>
             </div>
             <div className="mt-3 grid gap-2 text-sm text-emerald-50/90">
-              <p>Action: {savedAnalysis.mainAction}</p>
-              <p>Status: {savedAnalysis.status}</p>
+              <p>Next Best Action: {savedAnalysis.mainAction}</p>
+              <p>Wallet Classification: {savedAnalysis.status}</p>
               <p>Score: {savedAnalysis.activityScore}/100</p>
             </div>
           </div>

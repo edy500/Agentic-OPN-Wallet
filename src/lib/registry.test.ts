@@ -3,13 +3,11 @@ import { buildRegistryWritePayload, parseRegistryAnalysis } from '@/lib/registry
 import type { AssistantAnalysis } from '@/lib/assistant-analysis';
 
 const analysis: AssistantAnalysis = {
-  summary: 'Wallet has active usage.',
-  status: 'Carteira ativa',
-  alerts: [
-    { title: 'Saldo disponível', description: 'There is native balance.', tone: 'success' }
-  ],
-  recommendations: [{ title: 'Validar no explorer', description: 'Check the chain history.' }],
-  mainAction: 'Explorar aplicações da OPN',
+  summary: 'This wallet shows active usage.',
+  status: 'Active',
+  alerts: [{ title: 'OPN balance available', description: 'The wallet has native balance.', tone: 'success' }],
+  recommendations: [{ title: 'Validate in the explorer', description: 'Check the chain history.' }],
+  mainAction: 'Explore OPN applications',
   priority: 'medium',
   activityScore: 72
 };
@@ -21,9 +19,9 @@ describe('registry helpers', () => {
     expect(payload.walletAddress).toBe('0x0000000000000000000000000000000000000001');
     expect(payload.priority).toBe(1);
     expect(payload.activityScore).toBe(72);
-    expect(payload.status).toBe('Carteira ativa');
-    expect(payload.alerts).toEqual(['Saldo disponível: There is native balance.']);
-    expect(payload.recommendations).toEqual(['Validar no explorer: Check the chain history.']);
+    expect(payload.status).toBe('Active');
+    expect(payload.alerts).toEqual(['OPN balance available: The wallet has native balance.']);
+    expect(payload.recommendations).toEqual(['Validate in the explorer: Check the chain history.']);
   });
 
   it('parses the returned tuple from the contract', () => {
@@ -33,7 +31,7 @@ describe('registry helpers', () => {
       timestamp: 123n,
       priority: 0,
       activityScore: 88,
-      status: 'Carteira muito ativa',
+      status: 'Highly active',
       summary: 'Summary',
       mainAction: 'Review history',
       alerts: ['A'],

@@ -1,12 +1,12 @@
 # Agentic OPN Wallet Assistant
 
-An OPN Chain Testnet assistant that reads an EVM wallet address, fetches on-chain data and returns deterministic observations, alerts and recommendations.
+An OPN Chain Testnet assistant that reads an EVM wallet address, fetches on-chain data, and returns deterministic observations, alerts, and recommendations.
 
-## Funcionalidades
+## Features
 
 - EVM address validation
 - OPN Testnet RPC reads
-- Native balance, transaction count and wallet status
+- Native balance, transaction count, and wallet classification
 - Deterministic assistant analysis
 - Suggested next best action
 - Responsive, dark, hackathon-ready UI
@@ -20,18 +20,18 @@ An OPN Chain Testnet assistant that reads an EVM wallet address, fetches on-chai
 - lucide-react
 - vitest
 
-## Configuração
+## Setup
 
-1. Instale as dependências.
-2. Crie `.env.local` com base em `.env.example`.
-3. Rode a aplicação.
+1. Install dependencies.
+2. Create `.env.local` from `.env.example`.
+3. Run the app.
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Variáveis de ambiente
+## Environment Variables
 
 - `NEXT_PUBLIC_OPN_RPC_URL`
 - `NEXT_PUBLIC_OPN_CHAIN_ID`
@@ -40,7 +40,7 @@ npm run dev
 - `NEXT_PUBLIC_ANALYSIS_REGISTRY_CHAIN_ID`
 - `DEPLOYER_PRIVATE_KEY`
 
-## Build
+## Quality Checks
 
 ```bash
 npm run lint
@@ -48,14 +48,13 @@ npm test
 npm run build
 ```
 
-## Observações
+## Notes
 
 - The assistant uses deterministic rules only.
 - No secret keys or paid APIs are required.
-- There is no contract deployment in this stage.
 - The `Save Analysis on OPN` button becomes active after the registry contract address is configured.
 
-## Deploy on OPN Testnet
+## OPN Testnet Deploy
 
 - Network: OPN Testnet
 - Chain ID: 984

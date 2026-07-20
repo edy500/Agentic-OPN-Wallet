@@ -33,7 +33,7 @@ export default function HomePage() {
     setSavedStatus('');
 
     if (!validateAddress(normalized)) {
-      setError('Digite um endereço EVM válido começando com 0x.');
+      setError('Enter a valid EVM address that starts with 0x.');
       return;
     }
 
@@ -51,8 +51,8 @@ export default function HomePage() {
     } catch (cause) {
       setError(
         cause instanceof Error
-          ? `Não foi possível consultar a OPN Chain Testnet. ${cause.message}`
-          : 'Não foi possível consultar a OPN Chain Testnet agora.'
+          ? `Unable to query OPN Chain Testnet. ${cause.message}`
+          : 'Unable to query OPN Chain Testnet right now.'
       );
     } finally {
       setLoading(false);
@@ -69,7 +69,7 @@ export default function HomePage() {
         const result = await fetchLatestSavedAnalysis(metrics.address);
         if (cancelled) return;
         setSavedAnalysis(result);
-        setSavedStatus(result ? 'Loaded saved analysis from OPN.' : 'No saved analysis found yet.');
+        setSavedStatus(result ? 'Loaded the latest saved analysis from OPN.' : 'No saved analysis found yet.');
       } catch {
         if (cancelled) return;
         setSavedAnalysis(null);
@@ -109,11 +109,11 @@ export default function HomePage() {
               <div className="grid gap-3 rounded-2xl border border-white/10 bg-slate-950/40 p-4 text-sm text-slate-300">
                 <div className="flex items-center gap-3">
                   <Sparkles className="h-4 w-4 text-cyan-300" />
-                  <span>Deterministic assistant, no external AI API required</span>
+                  <span>Deterministic assistant with no external AI API required</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <ShieldAlert className="h-4 w-4 text-amber-300" />
-                  <span>Chain-safe insights based on on-chain wallet data only</span>
+                  <span>Chain-safe insights based only on on-chain wallet data</span>
                 </div>
               </div>
             </div>
@@ -154,11 +154,11 @@ export default function HomePage() {
         {showEmptyState ? (
           <Card
             title="Ready to analyze"
-            subtitle="Paste an EVM address to inspect balance, activity and recommendations."
+            subtitle="Paste an EVM address to inspect balance, activity, and recommendations."
             icon={<ArrowUpRight className="h-5 w-5 text-cyan-300" />}
           >
             <p className="text-sm leading-7 text-slate-300">
-              The assistant will validate the wallet address, fetch on-chain data from OPN Testnet and provide a
+              The assistant validates the wallet address, fetches on-chain data from OPN Testnet, and returns a
               deterministic action plan.
             </p>
           </Card>
@@ -175,8 +175,12 @@ export default function HomePage() {
                 value={String(metrics.transactionCount)}
                 hint={`Activity level: ${metrics.activityLevel}`}
               />
-              <WalletMetricCard title="Wallet status" value={metrics.isValid ? 'Valid' : 'Invalid'} hint={metrics.address} />
-              <WalletMetricCard title="Analysis time" value={analysisTime} hint="Local time of the last check" />
+              <WalletMetricCard
+                title="Wallet Classification"
+                value={metrics.isValid ? 'Valid' : 'Invalid'}
+                hint={metrics.address}
+              />
+              <WalletMetricCard title="Analysis time" value={analysisTime} hint="Local time of the latest check" />
             </section>
 
             <section className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
@@ -187,7 +191,7 @@ export default function HomePage() {
                 onSaved={async () => {
                   const refreshed = await fetchLatestSavedAnalysis(metrics.address);
                   setSavedAnalysis(refreshed);
-                  setSavedStatus(refreshed ? 'Loaded saved analysis from OPN.' : 'No saved analysis found yet.');
+                  setSavedStatus(refreshed ? 'Loaded the latest saved analysis from OPN.' : 'No saved analysis found yet.');
                 }}
               />
 

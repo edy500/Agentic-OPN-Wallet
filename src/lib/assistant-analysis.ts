@@ -61,109 +61,109 @@ export function buildAssistantAnalysis(metrics: WalletMetrics): AssistantAnalysi
 
   if (isEmpty) {
     alerts.push({
-      title: 'Saldo zerado',
-      description: 'A carteira ainda não tem OPN suficiente para pagar gas na testnet.',
+      title: 'No OPN balance',
+      description: 'This wallet does not currently hold enough OPN to cover testnet gas.',
       tone: 'critical'
     });
     recommendations.push({
-      title: 'Obter OPN para gas',
-      description: 'Use a faucet da testnet antes de tentar enviar ou interagir com contratos.'
+      title: 'Fund the wallet with OPN',
+      description: 'Use the OPN testnet faucet before sending transactions or interacting with contracts.'
     });
   } else {
     alerts.push({
-      title: 'Saldo disponível',
-      description: `A carteira mostra ${metrics.balanceEth} OPN no saldo nativo.`,
+      title: 'OPN balance available',
+      description: `This wallet currently holds ${metrics.balanceEth} OPN in native balance.`,
       tone: 'success'
     });
   }
 
   if (hasNoTransactions) {
     alerts.push({
-      title: 'Sem transações',
-      description: 'Não há atividade on-chain registrada para este endereço.',
+      title: 'No on-chain activity',
+      description: 'No transactions are registered for this address yet.',
       tone: 'info'
     });
     recommendations.push({
-      title: 'Primeira interação na rede',
-      description: 'Faça a primeira conexão com uma aplicação ou transferência de teste.'
+      title: 'Make the first network interaction',
+      description: 'Try a simple transfer or connect to an OPN application for the first time.'
     });
   } else if (metrics.transactionCount < 5) {
     alerts.push({
-      title: 'Pouca atividade',
-      description: 'O histórico indica uso inicial da carteira na OPN.',
+      title: 'Early-stage activity',
+      description: 'The wallet shows initial usage on OPN.',
       tone: 'info'
     });
     recommendations.push({
-      title: 'Explorar aplicações da OPN',
-      description: 'Teste uma ponte, swap ou qualquer fluxo simples para ganhar familiaridade.'
+      title: 'Explore OPN applications',
+      description: 'Try a bridge, swap, or another simple workflow to become familiar with the network.'
     });
   } else {
     alerts.push({
-      title: isVeryActive ? 'Carteira muito ativa' : 'Carteira ativa',
+      title: isVeryActive ? 'Highly active wallet' : 'Active wallet',
       description: isVeryActive
-        ? 'Há bastante atividade recente e vale revisar contratos e histórico.'
-        : 'A carteira já tem um histórico consistente de uso.',
+        ? 'Recent activity is high, so reviewing contracts and history is recommended.'
+        : 'This wallet already shows a consistent usage pattern.',
       tone: isVeryActive ? 'warning' : 'success'
     });
     recommendations.push({
-      title: isVeryActive ? 'Revisar contratos e histórico recente' : 'Acompanhar o histórico',
+      title: isVeryActive ? 'Review contracts and recent history' : 'Monitor recent activity',
       description: isVeryActive
-        ? 'Verifique contratos usados, saldos e transações recentes no explorer.'
-        : 'Revise os movimentos recentes para entender o padrão de uso.'
+        ? 'Check recently used contracts, balances, and recent transactions in the explorer.'
+        : 'Review recent movements to understand the wallet’s usage pattern.'
     });
   }
 
   if (isLowBalance) {
     alerts.push({
-      title: 'Gas possivelmente limitado',
-      description: 'O saldo parece baixo para sustentar interações adicionais por muito tempo.',
+      title: 'Low gas runway',
+      description: 'The balance looks low for sustained future interactions.',
       tone: 'warning'
     });
     recommendations.push({
-      title: 'Reabastecer saldo',
-      description: 'Considere solicitar mais OPN para continuar testando a rede.'
+      title: 'Top up the balance',
+      description: 'Request more OPN if you want to continue testing the network.'
     });
   }
 
   if (metrics.balanceWei > 0n && metrics.transactionCount > 0) {
     recommendations.push({
-      title: 'Validar no explorer',
-      description: 'Abra a carteira no explorer para confirmar saldo, transações e contratos usados.'
+      title: 'Validate in the explorer',
+      description: 'Open the wallet in the explorer to confirm balances, transactions, and contract usage.'
     });
   }
 
   const status =
     isEmpty && hasNoTransactions
-      ? 'Carteira inédita'
+      ? 'New wallet'
       : isVeryActive
-        ? 'Carteira muito ativa'
+        ? 'Highly active'
         : isActive
-          ? 'Carteira ativa'
+          ? 'Active'
           : metrics.balanceWei > 0n
-            ? 'Carteira em fase inicial'
-            : 'Carteira com pouca atividade';
+            ? 'Early stage'
+            : 'Low activity';
 
   const mainAction = isEmpty
-    ? 'Obter OPN para gas'
+    ? 'Fund the wallet with OPN'
     : hasNoTransactions
-      ? 'Realizar a primeira interação na rede'
+      ? 'Make the first network interaction'
       : isVeryActive
-        ? 'Revisar contratos e histórico recente'
+        ? 'Review contracts and recent history'
         : isActive
-          ? 'Explorar aplicações da OPN'
-          : 'Verificar saldo e preparar a próxima interação';
+          ? 'Explore OPN applications'
+          : 'Check the balance before the next interaction';
 
   const priority = derivePriority(score, alerts);
   const summary =
     isEmpty && hasNoTransactions
-      ? 'A carteira ainda está no começo e precisa de fundos de teste antes de qualquer interação.'
+      ? 'This wallet is at the starting point and needs test funds before any interaction.'
       : isVeryActive
-        ? 'A carteira mostra um padrão forte de uso e merece revisão do histórico recente.'
+        ? 'This wallet shows strong usage and deserves a review of recent activity.'
         : isActive
-          ? 'A carteira já demonstra uso recorrente e pode ser aprofundada com novas interações.'
+          ? 'This wallet already demonstrates recurring use and can be explored further.'
           : metrics.balanceWei > 0n
-            ? 'A carteira tem fundos e sinais iniciais de uso.'
-            : 'A carteira ainda precisa ganhar tração na OPN Testnet.';
+            ? 'This wallet has funds and early signs of activity.'
+            : 'This wallet still needs traction on OPN Testnet.';
 
   return {
     summary,
