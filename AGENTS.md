@@ -1,12 +1,13 @@
 # Project Rules
 
 - Use Next.js App Router with TypeScript.
-- Keep the UI simple, responsive, and readable on mobile and desktop.
-- Use ethers.js v6 for chain access.
-- Do not introduce API keys or external analysis services in the MVP.
+- Keep the product branded as Agentic OPN Wallet Assistant.
+- Keep the UI dark, modern, responsive, and hackathon-ready.
+- Use ethers.js v6 for on-chain reads.
+- Do not introduce API keys, paid APIs, or external AI services.
 - Keep wallet analysis deterministic and explainable from on-chain data only.
 - Validate EVM addresses before querying the chain.
-- Handle loading, empty state, and error state explicitly.
+- Handle loading, empty state, skeleton state, and error state explicitly.
 - Prefer reusable components over page-local markup duplication.
 - Keep environment variables in `.env.local`; mirror required variables in `.env.example`.
 - Do not deploy contracts in this phase.

@@ -1,16 +1,15 @@
-# OPN Wallet Agent
+# Agentic OPN Wallet Assistant
 
-MVP em Next.js para consultar endereços EVM na OPN Chain Testnet e gerar uma análise determinística baseada em saldo e atividade.
+An OPN Chain Testnet assistant that reads an EVM wallet address, fetches on-chain data and returns deterministic observations, alerts and recommendations.
 
 ## Funcionalidades
 
-- Validação de endereço EVM
-- Consulta ao RPC da OPN Testnet
-- Exibição de saldo nativo
-- Exibição de quantidade de transações
-- Análise automática baseada em regras
-- Sugestões de próximos passos
-- Interface responsiva e simples
+- EVM address validation
+- OPN Testnet RPC reads
+- Native balance, transaction count and wallet status
+- Deterministic assistant analysis
+- Suggested next best action
+- Responsive, dark, hackathon-ready UI
 
 ## Stack
 
@@ -18,6 +17,8 @@ MVP em Next.js para consultar endereços EVM na OPN Chain Testnet e gerar uma an
 - TypeScript
 - Tailwind CSS
 - ethers.js v6
+- lucide-react
+- vitest
 
 ## Configuração
 
@@ -39,10 +40,13 @@ npm run dev
 ## Build
 
 ```bash
+npm run lint
+npm test
 npm run build
 ```
 
 ## Observações
 
-- A análise da primeira versão não depende de API externa.
-- Não há integração com contratos nem deploy nesta etapa.
+- The assistant uses deterministic rules only.
+- No secret keys or paid APIs are required.
+- There is no contract deployment in this stage.

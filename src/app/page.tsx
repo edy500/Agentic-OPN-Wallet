@@ -1,23 +1,25 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Card } from '@/components/ui/card';
+import { AlertTriangle, ArrowUpRight, Clock3, WalletMinimal, ShieldAlert, Sparkles } from 'lucide-react';
 import { AddressForm } from '@/components/address-form';
-import { InsightsCard } from '@/components/insights-card';
-import { MetricCard } from '@/components/metric-card';
-import { buildAnalysis, fetchWalletMetrics, validateAddress } from '@/lib/opn';
-import type { AnalysisResult, WalletMetrics } from '@/types/opn';
+import { AssistantAnalysisCard } from '@/components/assistant-analysis-card';
+import { Card } from '@/components/ui/card';
+import { WalletMetricCard } from '@/components/wallet-metric-card';
+import { WalletSkeleton } from '@/components/wallet-skeleton';
+import { buildAssistantAnalysis } from '@/lib/assistant-analysis';
+import { fetchWalletMetrics, validateAddress } from '@/lib/opn';
+import type { AssistantAnalysis } from '@/lib/assistant-analysis';
+import type { WalletMetrics } from '@/types/opn';
 
 export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [metrics, setMetrics] = useState<WalletMetrics | null>(null);
-  const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
+  const [analysis, setAnalysis] = useState<AssistantAnalysis | null>(null);
+  const [analysisTime, setAnalysisTime] = useState('');
 
-  const emptyState = useMemo(
-    () => !metrics && !error && !loading,
-    [metrics, error, loading]
-  );
+  const showEmptyState = useMemo(() => !metrics && !error && !loading, [metrics, error, loading]);
 
   async function handleSubmit(address: string) {
     const normalized = address.trim();
@@ -26,7 +28,7 @@ export default function HomePage() {
     setAnalysis(null);
 
     if (!validateAddress(normalized)) {
-      setError('Endereço inválido. Cole um endereço EVM válido.');
+      setError('Digite um endereço EVM válido começando com 0x.');
       return;
     }
 
@@ -34,88 +36,153 @@ export default function HomePage() {
       setLoading(true);
       const result = await fetchWalletMetrics(normalized);
       setMetrics(result);
-      setAnalysis(buildAnalysis(result));
+      setAnalysis(buildAssistantAnalysis(result));
+      setAnalysisTime(
+        new Intl.DateTimeFormat('en-US', {
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        }).format(new Date())
+      );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Falha ao consultar a carteira na OPN Testnet.');
+      setError(
+        cause instanceof Error
+          ? `Não foi possível consultar a OPN Chain Testnet. ${cause.message}`
+          : 'Não foi possível consultar a OPN Chain Testnet agora.'
+      );
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(96,165,250,0.18),_transparent_32%),linear-gradient(180deg,#05101d_0%,#07111f_100%)] px-4 py-10 text-slate-100">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8">
-        <header className="space-y-4">
-          <p className="inline-flex rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-medium text-accent">
-            OPN Chain Testnet · Chain ID 984
-          </p>
-          <div className="space-y-2">
-            <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">OPN Wallet Agent</h1>
-            <p className="max-w-2xl text-base leading-7 text-slate-300">
-              Cole um endereço EVM para validar, consultar saldo nativo, medir atividade e receber uma leitura simples
-              e objetiva da carteira.
-            </p>
+    <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(14,165,233,0.18),_transparent_28%),linear-gradient(180deg,#030712_0%,#0b1220_45%,#020617_100%)] px-4 py-8 text-slate-100 md:px-6 md:py-10">
+      <div className="mx-auto flex max-w-7xl flex-col gap-6">
+        <header className="overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-6 shadow-2xl shadow-sky-950/20 backdrop-blur md:p-8">
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.22em] text-slate-400">
+              <span className="rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1 text-sky-200">
+                OPN Chain Testnet
+              </span>
+              <span>Chain ID 984</span>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
+              <div className="space-y-4">
+                <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-white md:text-5xl lg:text-6xl">
+                  Agentic OPN Wallet Assistant
+                </h1>
+                <p className="max-w-2xl text-base leading-7 text-slate-300 md:text-lg">
+                  Understand your OPN wallet and discover your next best action.
+                </p>
+              </div>
+
+              <div className="grid gap-3 rounded-2xl border border-white/10 bg-slate-950/40 p-4 text-sm text-slate-300">
+                <div className="flex items-center gap-3">
+                  <Sparkles className="h-4 w-4 text-cyan-300" />
+                  <span>Deterministic assistant, no external AI API required</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <ShieldAlert className="h-4 w-4 text-amber-300" />
+                  <span>Chain-safe insights based on on-chain wallet data only</span>
+                </div>
+              </div>
+            </div>
           </div>
         </header>
 
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+        <section className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
           <AddressForm loading={loading} onSubmit={handleSubmit} />
-          <Card title="Rede alvo" subtitle="Configuração usada neste MVP.">
-            <dl className="space-y-3 text-sm">
-              <div className="flex items-center justify-between gap-4">
-                <dt className="text-slate-400">RPC</dt>
-                <dd className="text-right text-slate-100">https://testnet-rpc.iopn.tech</dd>
+          <Card
+            title="Network Snapshot"
+            subtitle="OPN Testnet configuration used by the assistant."
+            icon={<WalletMinimal className="h-5 w-5 text-cyan-300" />}
+          >
+            <div className="grid gap-3 text-sm">
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+                <span className="text-slate-400">RPC</span>
+                <span className="break-all text-right text-slate-100">https://testnet-rpc.iopn.tech</span>
               </div>
-              <div className="flex items-center justify-between gap-4">
-                <dt className="text-slate-400">Explorer</dt>
-                <dd className="text-right text-slate-100">https://testnet.iopn.tech</dd>
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+                <span className="text-slate-400">Explorer</span>
+                <span className="text-slate-100">https://testnet.iopn.tech</span>
               </div>
-              <div className="flex items-center justify-between gap-4">
-                <dt className="text-slate-400">Chain ID</dt>
-                <dd className="text-slate-100">984</dd>
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+                <span className="text-slate-400">Chain ID</span>
+                <span className="text-slate-100">984</span>
               </div>
-            </dl>
+            </div>
           </Card>
-        </div>
+        </section>
 
         {error ? (
-          <div className="rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
-            {error}
+          <div className="flex items-start gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
+            <p>{error}</p>
           </div>
         ) : null}
 
-        {emptyState ? (
-          <Card title="Pronto para consultar" subtitle="Nenhuma carteira analisada ainda.">
-            <p className="text-sm leading-6 text-slate-300">
-              Cole um endereço para ver saldo, atividade e recomendações automáticas.
+        {showEmptyState ? (
+          <Card
+            title="Ready to analyze"
+            subtitle="Paste an EVM address to inspect balance, activity and recommendations."
+            icon={<ArrowUpRight className="h-5 w-5 text-cyan-300" />}
+          >
+            <p className="text-sm leading-7 text-slate-300">
+              The assistant will validate the wallet address, fetch on-chain data from OPN Testnet and provide a
+              deterministic action plan.
             </p>
           </Card>
         ) : null}
 
+        {loading ? <WalletSkeleton /> : null}
+
         {metrics && analysis ? (
           <div className="grid gap-6">
-            <div className="grid gap-6 md:grid-cols-3">
-              <MetricCard title="Saldo nativo" value={`${metrics.balanceEth} OPN`} hint="Saldo na OPN Testnet" />
-              <MetricCard
-                title="Transações"
+            <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              <WalletMetricCard title="Native balance" value={`${metrics.balanceEth} OPN`} hint="Native token balance" />
+              <WalletMetricCard
+                title="Transactions"
                 value={String(metrics.transactionCount)}
-                hint={`Atividade ${metrics.activityLevel}`}
+                hint={`Activity level: ${metrics.activityLevel}`}
               />
-              <MetricCard title="Carteira" value={metrics.isValid ? 'Válida' : 'Inválida'} hint={metrics.address} />
-            </div>
+              <WalletMetricCard title="Wallet status" value={metrics.isValid ? 'Valid' : 'Invalid'} hint={metrics.address} />
+              <WalletMetricCard title="Analysis time" value={analysisTime} hint="Local time of the last check" />
+            </section>
 
-            <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-              <Card title="Atividade" subtitle="Resumo direto da consulta.">
-                <div className="space-y-3 text-sm text-slate-300">
-                  <p>
-                    Endereço consultado: <span className="break-all text-slate-100">{metrics.address}</span>
-                  </p>
-                  <p>Rede: {metrics.networkName}</p>
-                  <p>Explorer: {metrics.explorerAddressUrl}</p>
+            <section className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+              <AssistantAnalysisCard analysis={analysis} />
+
+              <Card
+                title="Wallet details"
+                subtitle="Quick on-chain summary and explorer access."
+                icon={<Clock3 className="h-5 w-5 text-cyan-300" />}
+              >
+                <div className="space-y-4 text-sm text-slate-300">
+                  <div className="space-y-1">
+                    <p className="text-slate-400">Wallet address</p>
+                    <p className="break-all text-slate-100">{metrics.address}</p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <p className="text-slate-400">Network status</p>
+                    <p className="text-slate-100">{metrics.networkName}</p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <p className="text-slate-400">Explorer link</p>
+                    <a
+                      href={metrics.explorerAddressUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 text-cyan-300 transition hover:text-cyan-200"
+                    >
+                      Open wallet in explorer
+                      <ArrowUpRight className="h-4 w-4" />
+                    </a>
+                  </div>
                 </div>
               </Card>
-              <InsightsCard analysis={analysis} />
-            </div>
+            </section>
           </div>
         ) : null}
       </div>

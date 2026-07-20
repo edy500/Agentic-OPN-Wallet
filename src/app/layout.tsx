@@ -2,13 +2,13 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'OPN Wallet Agent',
-  description: 'MVP de análise de carteira na OPN Chain Testnet.'
+  title: 'Agentic OPN Wallet Assistant',
+  description: 'Understand your OPN wallet and discover your next best action.'
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR">
+    <html lang="en">
       <body>{children}</body>
     </html>
   );
