@@ -60,8 +60,8 @@ npm run build
 - Network: OPN Testnet
 - Chain ID: 984
 - Contract: `WalletAnalysisRegistry`
-- Contract address: `0xf61022191E8B71820E6916b01B7099995485cB61`
-- Deploy transaction: `0x0af9c119404e7b96b6fba73a33222a2eb54a1a57111f54ad7287f2db76ce726c`
+- Contract address: `0xeAf84ad36B86491D5B46c787707eA737C003C327`
+- Deploy transaction: `0x6f7810fcbb8b8ce040db776606dc5016a3dd9238d65ac10c14c26ec414fb2248`
 - Deployer: `0x1b12948DEb4405324546F4c6eE90f2aF178505bd`
 
 ### Usage

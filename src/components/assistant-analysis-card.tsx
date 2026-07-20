@@ -2,6 +2,7 @@ import { AlertCircle, CheckCircle2, Lightbulb, Target } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import type { AssistantAnalysis } from '@/lib/assistant-analysis';
 import { SaveAnalysisButton } from '@/components/save-analysis-button';
+import type { ParsedRegistryAnalysis } from '@/lib/registry';
 
 const priorityStyles = {
   high: 'border-rose-500/20 bg-rose-500/10 text-rose-100',
@@ -19,9 +20,11 @@ const alertIcons = {
 type Props = {
   analysis: AssistantAnalysis;
   walletAddress?: string;
+  savedAnalysis?: ParsedRegistryAnalysis | null;
+  onSaved: (txHash: string) => void;
 };
 
-export function AssistantAnalysisCard({ analysis, walletAddress }: Props) {
+export function AssistantAnalysisCard({ analysis, walletAddress, savedAnalysis, onSaved }: Props) {
   return (
     <Card
       title="Assistant Analysis"
@@ -83,7 +86,21 @@ export function AssistantAnalysisCard({ analysis, walletAddress }: Props) {
           </div>
         </div>
 
-        <SaveAnalysisButton walletAddress={walletAddress} analysis={analysis} />
+        <SaveAnalysisButton walletAddress={walletAddress} analysis={analysis} onSaved={onSaved} />
+
+        {savedAnalysis ? (
+          <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4">
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-sm font-semibold text-emerald-100">Saved on-chain analysis</p>
+              <span className="text-xs text-emerald-200">Wallet: {savedAnalysis.wallet}</span>
+            </div>
+            <div className="mt-3 grid gap-2 text-sm text-emerald-50/90">
+              <p>Action: {savedAnalysis.mainAction}</p>
+              <p>Status: {savedAnalysis.status}</p>
+              <p>Score: {savedAnalysis.activityScore}/100</p>
+            </div>
+          </div>
+        ) : null}
       </div>
     </Card>
   );

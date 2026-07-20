@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ArrowUpRight, Clock3, WalletMinimal, ShieldAlert, Sparkles } from 'lucide-react';
 import { AddressForm } from '@/components/address-form';
 import { AssistantAnalysisCard } from '@/components/assistant-analysis-card';
@@ -9,6 +9,7 @@ import { WalletMetricCard } from '@/components/wallet-metric-card';
 import { WalletSkeleton } from '@/components/wallet-skeleton';
 import { buildAssistantAnalysis } from '@/lib/assistant-analysis';
 import { fetchWalletMetrics, validateAddress } from '@/lib/opn';
+import { fetchLatestSavedAnalysis, type ParsedRegistryAnalysis } from '@/lib/registry';
 import type { AssistantAnalysis } from '@/lib/assistant-analysis';
 import type { WalletMetrics } from '@/types/opn';
 
@@ -17,7 +18,9 @@ export default function HomePage() {
   const [error, setError] = useState('');
   const [metrics, setMetrics] = useState<WalletMetrics | null>(null);
   const [analysis, setAnalysis] = useState<AssistantAnalysis | null>(null);
+  const [savedAnalysis, setSavedAnalysis] = useState<ParsedRegistryAnalysis | null>(null);
   const [analysisTime, setAnalysisTime] = useState('');
+  const [savedStatus, setSavedStatus] = useState('');
 
   const showEmptyState = useMemo(() => !metrics && !error && !loading, [metrics, error, loading]);
 
@@ -26,6 +29,8 @@ export default function HomePage() {
     setError('');
     setMetrics(null);
     setAnalysis(null);
+    setSavedAnalysis(null);
+    setSavedStatus('');
 
     if (!validateAddress(normalized)) {
       setError('Digite um endereço EVM válido começando com 0x.');
@@ -53,6 +58,31 @@ export default function HomePage() {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadSavedAnalysis() {
+      if (!metrics?.address) return;
+
+      try {
+        const result = await fetchLatestSavedAnalysis(metrics.address);
+        if (cancelled) return;
+        setSavedAnalysis(result);
+        setSavedStatus(result ? 'Loaded saved analysis from OPN.' : 'No saved analysis found yet.');
+      } catch {
+        if (cancelled) return;
+        setSavedAnalysis(null);
+        setSavedStatus('Unable to load saved analysis from OPN right now.');
+      }
+    }
+
+    void loadSavedAnalysis();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [metrics?.address]);
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(14,165,233,0.18),_transparent_28%),linear-gradient(180deg,#030712_0%,#0b1220_45%,#020617_100%)] px-4 py-8 text-slate-100 md:px-6 md:py-10">
@@ -150,7 +180,16 @@ export default function HomePage() {
             </section>
 
             <section className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-              <AssistantAnalysisCard analysis={analysis} walletAddress={metrics.address} />
+              <AssistantAnalysisCard
+                analysis={analysis}
+                walletAddress={metrics.address}
+                savedAnalysis={savedAnalysis}
+                onSaved={async () => {
+                  const refreshed = await fetchLatestSavedAnalysis(metrics.address);
+                  setSavedAnalysis(refreshed);
+                  setSavedStatus(refreshed ? 'Loaded saved analysis from OPN.' : 'No saved analysis found yet.');
+                }}
+              />
 
               <Card
                 title="Wallet details"
@@ -166,6 +205,11 @@ export default function HomePage() {
                   <div className="space-y-1">
                     <p className="text-slate-400">Network status</p>
                     <p className="text-slate-100">{metrics.networkName}</p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <p className="text-slate-400">Saved analysis status</p>
+                    <p className="text-slate-100">{savedStatus || 'Ready to read from OPN after saving.'}</p>
                   </div>
 
                   <div className="space-y-1">
