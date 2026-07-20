@@ -69,3 +69,9 @@ npm run build
 1. Keep the public contract address in `.env.local` as `NEXT_PUBLIC_ANALYSIS_REGISTRY_ADDRESS`.
 2. Open the app and analyze an OPN wallet address.
 3. Use `Save Analysis on OPN` to write the deterministic analysis on-chain.
+
+## Demo
+
+- Demo URL: https://agentic-opn-wallet-assistant.vercel.app
+- Contract address: https://testnet.iopn.tech/address/0xeAf84ad36B86491D5B46c787707eA737C003C327
+- Explorer: https://testnet.iopn.tech
