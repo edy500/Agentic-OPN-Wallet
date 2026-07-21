@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { buildRegistryWritePayload, parseRegistryAnalysis } from '@/lib/registry';
-import type { AssistantAnalysis } from '@/lib/assistant-analysis';
+import {
+  abbreviateRegistryAddress,
+  buildRegistryWritePayload,
+  getRegistryExplorerAddressUrl,
+  getRegistryExplorerTransactionUrl,
+  isVerifiedRegistryAnalysis,
+  parseRegistryAnalysis
+} from './registry';
+import type { AssistantAnalysis } from './assistant-analysis';
 
 const analysis: AssistantAnalysis = {
   summary: 'This wallet shows active usage.',
@@ -44,5 +51,35 @@ describe('registry helpers', () => {
     expect(parsed.activityScore).toBe(88);
     expect(parsed.alerts).toEqual(['A']);
     expect(parsed.recommendations).toEqual(['B']);
+  });
+
+  it('builds explorer urls from the configured OPN explorer base', () => {
+    expect(getRegistryExplorerTransactionUrl('0xabc123')).toBe('https://testnet.iopn.tech/tx/0xabc123');
+    expect(getRegistryExplorerAddressUrl('0xeAf84ad36B86491D5B46c787707eA737C003C327')).toBe(
+      'https://testnet.iopn.tech/address/0xeAf84ad36B86491D5B46c787707eA737C003C327'
+    );
+  });
+
+  it('abbreviates registry addresses for display', () => {
+    expect(abbreviateRegistryAddress('0xeAf84ad36B86491D5B46c787707eA737C003C327')).toBe('0xeAf84...3C327');
+  });
+
+  it('detects verified parsed analyses only when the contract data shape is present', () => {
+    const parsed = parseRegistryAnalysis({
+      wallet: '0x0000000000000000000000000000000000000001',
+      analyst: '0x0000000000000000000000000000000000000002',
+      timestamp: 123n,
+      priority: 0,
+      activityScore: 88,
+      status: 'Highly active',
+      summary: 'Summary',
+      mainAction: 'Review history',
+      alerts: ['A'],
+      recommendations: ['B']
+    });
+
+    expect(isVerifiedRegistryAnalysis(parsed)).toBe(true);
+    expect(isVerifiedRegistryAnalysis(null)).toBe(false);
+    expect(isVerifiedRegistryAnalysis({})).toBe(false);
   });
 });

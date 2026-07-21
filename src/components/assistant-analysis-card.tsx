@@ -1,8 +1,14 @@
-import { AlertCircle, CheckCircle2, Lightbulb, Target } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ExternalLink, Lightbulb, ShieldCheck, Target } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import type { AssistantAnalysis } from '@/lib/assistant-analysis';
 import { SaveAnalysisButton } from '@/components/save-analysis-button';
-import type { ParsedRegistryAnalysis } from '@/lib/registry';
+import {
+  ANALYSIS_REGISTRY_ADDRESS,
+  abbreviateRegistryAddress,
+  getRegistryExplorerAddressUrl,
+  isVerifiedRegistryAnalysis,
+  type ParsedRegistryAnalysis
+} from '@/lib/registry';
 
 const priorityStyles = {
   high: 'border-rose-500/20 bg-rose-500/10 text-rose-100',
@@ -90,14 +96,34 @@ export function AssistantAnalysisCard({ analysis, walletAddress, savedAnalysis, 
 
         {savedAnalysis ? (
           <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4">
-            <div className="flex items-center justify-between gap-4">
-              <p className="text-sm font-semibold text-emerald-100">Saved on-chain analysis</p>
-              <span className="text-xs text-emerald-200">Wallet: {savedAnalysis.wallet}</span>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-emerald-100">Saved on-chain analysis</p>
+                <span className="text-xs text-emerald-200">Wallet: {savedAnalysis.wallet}</span>
+              </div>
+              {isVerifiedRegistryAnalysis(savedAnalysis) ? (
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-100">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span>Stored on OPN Chain</span>
+                </div>
+              ) : null}
             </div>
             <div className="mt-3 grid gap-2 text-sm text-emerald-50/90">
+              <p>On-chain persistence verified</p>
+              <p>WalletAnalysisRegistry</p>
+              <p className="break-all">Contract: {abbreviateRegistryAddress(ANALYSIS_REGISTRY_ADDRESS)}</p>
               <p>Next Best Action: {savedAnalysis.mainAction}</p>
               <p>Wallet Classification: {savedAnalysis.status}</p>
               <p>Score: {savedAnalysis.activityScore}/100</p>
+              <a
+                href={getRegistryExplorerAddressUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-emerald-100 underline-offset-4 transition hover:underline"
+              >
+                Open contract in explorer
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
             </div>
           </div>
         ) : null}

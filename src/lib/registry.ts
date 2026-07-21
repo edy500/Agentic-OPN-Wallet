@@ -62,8 +62,36 @@ export type RegistryWritePayload = {
 
 export type WriteState = 'idle' | 'awaiting_signature' | 'pending' | 'confirmed';
 
+function stripTrailingSlash(value: string) {
+  return value.replace(/\/$/, '');
+}
+
 export function canSaveAnalysis() {
   return Boolean(ANALYSIS_REGISTRY_ADDRESS && isAddress(ANALYSIS_REGISTRY_ADDRESS));
+}
+
+export function getRegistryExplorerAddressUrl(address = ANALYSIS_REGISTRY_ADDRESS) {
+  if (!isAddress(address)) {
+    return '';
+  }
+
+  return `${stripTrailingSlash(ANALYSIS_REGISTRY_EXPLORER_URL)}/address/${address}`;
+}
+
+export function getRegistryExplorerTransactionUrl(txHash: string) {
+  if (!txHash) {
+    return '';
+  }
+
+  return `${stripTrailingSlash(ANALYSIS_REGISTRY_EXPLORER_URL)}/tx/${txHash}`;
+}
+
+export function abbreviateRegistryAddress(address = ANALYSIS_REGISTRY_ADDRESS) {
+  if (!isAddress(address)) {
+    return '';
+  }
+
+  return `${address.slice(0, 7)}...${address.slice(-5)}`;
 }
 
 export function getRegistryReadContract() {
@@ -77,6 +105,24 @@ export function getRegistryReadContract() {
   });
 
   return new Contract(ANALYSIS_REGISTRY_ADDRESS, WALLET_ANALYSIS_REGISTRY_ABI, provider);
+}
+
+export function isVerifiedRegistryAnalysis(value: unknown): value is ParsedRegistryAnalysis {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as ParsedRegistryAnalysis;
+
+  return (
+    typeof candidate.wallet === 'string' &&
+    typeof candidate.analyst === 'string' &&
+    typeof candidate.timestamp === 'number' &&
+    typeof candidate.priority === 'number' &&
+    typeof candidate.activityScore === 'number' &&
+    typeof candidate.status === 'string' &&
+    typeof candidate.summary === 'string' &&
+    typeof candidate.mainAction === 'string' &&
+    Array.isArray(candidate.alerts) &&
+    Array.isArray(candidate.recommendations)
+  );
 }
 
 function priorityToRegistryValue(priority: AssistantAnalysis['priority']): RegistryPriority {

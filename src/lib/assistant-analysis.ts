@@ -109,7 +109,7 @@ export function buildAssistantAnalysis(metrics: WalletMetrics): AssistantAnalysi
       title: isVeryActive ? 'Review contracts and recent history' : 'Monitor recent activity',
       description: isVeryActive
         ? 'Check recently used contracts, balances, and recent transactions in the explorer.'
-        : 'Review recent movements to understand the wallet’s usage pattern.'
+        : "Review recent movements to understand the wallet's usage pattern."
     });
   }
 
