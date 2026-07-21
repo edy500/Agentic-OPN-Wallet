@@ -21,6 +21,7 @@ export default function HomePage() {
   const [savedAnalysis, setSavedAnalysis] = useState<ParsedRegistryAnalysis | null>(null);
   const [analysisTime, setAnalysisTime] = useState('');
   const [savedStatus, setSavedStatus] = useState('');
+  const [savedTxHash, setSavedTxHash] = useState('');
 
   const showEmptyState = useMemo(() => !metrics && !error && !loading, [metrics, error, loading]);
 
@@ -31,6 +32,7 @@ export default function HomePage() {
     setAnalysis(null);
     setSavedAnalysis(null);
     setSavedStatus('');
+    setSavedTxHash('');
 
     if (!validateAddress(normalized)) {
       setError('Enter a valid EVM address that starts with 0x.');
@@ -104,16 +106,25 @@ export default function HomePage() {
                 <p className="max-w-2xl text-base leading-7 text-slate-300 md:text-lg">
                   Understand your OPN wallet and discover your next best action.
                 </p>
+                <p className="inline-flex flex-wrap items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-xs font-medium uppercase tracking-[0.22em] text-cyan-100">
+                  <span>Analyze</span>
+                  <span>→</span>
+                  <span>Decide</span>
+                  <span>→</span>
+                  <span>Verify</span>
+                  <span>→</span>
+                  <span>Store On-Chain</span>
+                </p>
               </div>
 
               <div className="grid gap-3 rounded-2xl border border-white/10 bg-slate-950/40 p-4 text-sm text-slate-300">
                 <div className="flex items-center gap-3">
                   <Sparkles className="h-4 w-4 text-cyan-300" />
-                  <span>Deterministic assistant with no external AI API required</span>
+                  <span>Deterministic on-chain wallet intelligence</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <ShieldAlert className="h-4 w-4 text-amber-300" />
-                  <span>Chain-safe insights based only on on-chain wallet data</span>
+                  <span>Verifiable recommendations with on-chain persistence</span>
                 </div>
               </div>
             </div>
@@ -188,7 +199,9 @@ export default function HomePage() {
                 analysis={analysis}
                 walletAddress={metrics.address}
                 savedAnalysis={savedAnalysis}
-                onSaved={async () => {
+                savedTxHash={savedTxHash}
+                onSaved={async (txHash) => {
+                  setSavedTxHash(txHash);
                   const refreshed = await fetchLatestSavedAnalysis(metrics.address);
                   setSavedAnalysis(refreshed);
                   setSavedStatus(refreshed ? 'Loaded the latest saved analysis from OPN.' : 'No saved analysis found yet.');

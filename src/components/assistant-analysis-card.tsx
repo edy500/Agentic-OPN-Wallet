@@ -6,7 +6,8 @@ import {
   ANALYSIS_REGISTRY_ADDRESS,
   abbreviateRegistryAddress,
   getRegistryExplorerAddressUrl,
-  isVerifiedRegistryAnalysis,
+  getTransactionEvidence,
+  hasVerifiedAnalysisRecord,
   type ParsedRegistryAnalysis
 } from '@/lib/registry';
 
@@ -27,10 +28,12 @@ type Props = {
   analysis: AssistantAnalysis;
   walletAddress?: string;
   savedAnalysis?: ParsedRegistryAnalysis | null;
+  savedTxHash?: string;
   onSaved: (txHash: string) => void;
 };
 
-export function AssistantAnalysisCard({ analysis, walletAddress, savedAnalysis, onSaved }: Props) {
+export function AssistantAnalysisCard({ analysis, walletAddress, savedAnalysis, savedTxHash, onSaved }: Props) {
+  const transactionEvidence = getTransactionEvidence(savedTxHash ?? '');
   return (
     <Card
       title="Assistant Analysis"
@@ -98,23 +101,36 @@ export function AssistantAnalysisCard({ analysis, walletAddress, savedAnalysis, 
           <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="space-y-1">
-                <p className="text-sm font-semibold text-emerald-100">Saved on-chain analysis</p>
+                <p className="text-sm font-semibold text-emerald-100">Verified Analysis Record</p>
                 <span className="text-xs text-emerald-200">Wallet: {savedAnalysis.wallet}</span>
               </div>
-              {isVerifiedRegistryAnalysis(savedAnalysis) ? (
+              {hasVerifiedAnalysisRecord(savedAnalysis) ? (
                 <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-100">
                   <ShieldCheck className="h-3.5 w-3.5" />
-                  <span>Stored on OPN Chain</span>
+                  <span>Verified on OPN Testnet</span>
                 </div>
               ) : null}
             </div>
             <div className="mt-3 grid gap-2 text-sm text-emerald-50/90">
-              <p>On-chain persistence verified</p>
+              <p>Immutable record successfully retrieved from OPN Chain</p>
               <p>WalletAnalysisRegistry</p>
               <p className="break-all">Contract: {abbreviateRegistryAddress(ANALYSIS_REGISTRY_ADDRESS)}</p>
+              {transactionEvidence ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span>{transactionEvidence.label}</span>
+                  <a
+                    href={transactionEvidence.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="break-all font-medium text-emerald-50 underline-offset-4 transition hover:underline"
+                  >
+                    {transactionEvidence.hash}
+                  </a>
+                </div>
+              ) : null}
               <p>Next Best Action: {savedAnalysis.mainAction}</p>
               <p>Wallet Classification: {savedAnalysis.status}</p>
-              <p>Score: {savedAnalysis.activityScore}/100</p>
+              <p>Activity Score: {savedAnalysis.activityScore}/100</p>
               <a
                 href={getRegistryExplorerAddressUrl()}
                 target="_blank"

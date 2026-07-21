@@ -4,6 +4,8 @@ import {
   buildRegistryWritePayload,
   getRegistryExplorerAddressUrl,
   getRegistryExplorerTransactionUrl,
+  getTransactionEvidence,
+  hasVerifiedAnalysisRecord,
   isVerifiedRegistryAnalysis,
   parseRegistryAnalysis
 } from './registry';
@@ -62,6 +64,33 @@ describe('registry helpers', () => {
 
   it('abbreviates registry addresses for display', () => {
     expect(abbreviateRegistryAddress('0xeAf84ad36B86491D5B46c787707eA737C003C327')).toBe('0xeAf84...3C327');
+  });
+
+  it('hides transaction evidence when there is no confirmed hash and formats it when present', () => {
+    expect(getTransactionEvidence('')).toBeNull();
+    expect(getTransactionEvidence('0x130e9b8d9a7b0d1a5b6c7d8e9f001122334420d4')).toEqual({
+      label: 'Transaction',
+      hash: '0x130e...20d4',
+      url: 'https://testnet.iopn.tech/tx/0x130e9b8d9a7b0d1a5b6c7d8e9f001122334420d4'
+    });
+  });
+
+  it('only marks a saved analysis as verified when contract-shaped data exists', () => {
+    const parsed = parseRegistryAnalysis({
+      wallet: '0x0000000000000000000000000000000000000001',
+      analyst: '0x0000000000000000000000000000000000000002',
+      timestamp: 123n,
+      priority: 0,
+      activityScore: 88,
+      status: 'Highly active',
+      summary: 'Summary',
+      mainAction: 'Review history',
+      alerts: ['A'],
+      recommendations: ['B']
+    });
+
+    expect(hasVerifiedAnalysisRecord(parsed)).toBe(true);
+    expect(hasVerifiedAnalysisRecord(null)).toBe(false);
   });
 
   it('detects verified parsed analyses only when the contract data shape is present', () => {

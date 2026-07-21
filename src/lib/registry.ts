@@ -94,6 +94,26 @@ export function abbreviateRegistryAddress(address = ANALYSIS_REGISTRY_ADDRESS) {
   return `${address.slice(0, 7)}...${address.slice(-5)}`;
 }
 
+export function abbreviateHash(value: string, prefixLength = 6, suffixLength = 4) {
+  if (!value) return '';
+  if (value.length <= prefixLength + suffixLength + 3) return value;
+  return `${value.slice(0, prefixLength)}...${value.slice(-suffixLength)}`;
+}
+
+export function getTransactionEvidence(txHash: string) {
+  if (!txHash) return null;
+
+  return {
+    label: 'Transaction',
+    hash: abbreviateHash(txHash),
+    url: getRegistryExplorerTransactionUrl(txHash)
+  };
+}
+
+export function hasVerifiedAnalysisRecord(value: unknown) {
+  return isVerifiedRegistryAnalysis(value);
+}
+
 export function getRegistryReadContract() {
   if (!canSaveAnalysis()) {
     throw new Error('Analysis registry contract address is not configured.');

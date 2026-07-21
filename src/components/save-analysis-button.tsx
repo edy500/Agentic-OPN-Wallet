@@ -30,6 +30,7 @@ export function SaveAnalysisButton({ walletAddress, analysis, onSaved }: Props) 
   const enabled = useMemo(() => Boolean(walletAddress && analysis && canSaveAnalysis()), [walletAddress, analysis]);
   const transactionUrl = txHash ? getRegistryExplorerTransactionUrl(txHash) : '';
   const contractUrl = getRegistryExplorerAddressUrl();
+  const isBusy = status === 'connecting' || status === 'awaiting_signature' || status === 'pending';
 
   async function handleSave() {
     if (!walletAddress || !analysis) return;
@@ -75,10 +76,10 @@ export function SaveAnalysisButton({ walletAddress, analysis, onSaved }: Props) 
       <button
         type="button"
         onClick={handleSave}
-        disabled={!enabled || status === 'connecting' || status === 'awaiting_signature' || status === 'pending'}
+        disabled={!enabled || isBusy}
         className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-400 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {status === 'awaiting_signature' || status === 'pending' ? (
+        {isBusy ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
           <Save className="h-4 w-4" />
